@@ -1,0 +1,193 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no">
+<title>FELIX RUSSIA</title>
+<style>
+*{box-sizing:border-box;margin:0;padding:0;font-family:Arial,sans-serif;user-select:none;-webkit-user-select:none}
+html,body{width:100%;height:100%;overflow:hidden;background:#0d0f14;color:#fff}
+.ov{position:fixed;inset:0;background:#0d0f14;z-index:99;display:flex;align-items:center;justify-content:center;padding:16px;text-align:center}
+.box{background:#161a23;border:1px solid #ff2a4b;border-radius:16px;padding:20px;width:100%;max-width:380px}
+.inp{width:100%;background:#1e2430;border:1px solid #444;color:#fff;padding:12px;border-radius:10px;margin:12px 0;text-align:center;font-weight:700}
+.srv{background:#1e2430;border:1px solid #00e676;border-radius:10px;padding:10px;margin-bottom:14px;display:flex;justify-content:space-between;align-items:center}
+.btn{width:100%;padding:12px;border:none;border-radius:10px;font-weight:900;color:#fff;background:#ff2a4b;cursor:pointer;font-size:14px}
+.btn-g{background:#00c853}.btn-y{background:#ffb800;color:#111}
+.bar{width:100%;height:12px;background:#000;border-radius:10px;overflow:hidden;margin:12px 0}
+.fill{height:100%;width:0%;background:#ff2a4b;transition:width .1s}
+.dl-meta{display:flex;justify-content:space-between;font-size:12px;color:#cfd6e4;margin-bottom:6px}
+.dl-file{font-size:11px;color:#8b95a5;margin-top:6px}
+
+#game{position:fixed;inset:0;display:none}
+#gl{width:100%;height:100%;display:block}
+
+/* HUD как на скриншоте */
+.radar-wrap{position:fixed;top:12px;left:14px;width:96px;height:96px}
+.radar{width:96px;height:96px;border-radius:50%;background:radial-gradient(circle,#26303d 0%,#141920 75%);border:3px solid #cfd8dc;position:relative;overflow:hidden;box-shadow:0 0 10px rgba(0,0,0,.7)}
+.radar-road-h{position:absolute;top:42px;left:0;right:0;height:12px;background:#455a64}
+.radar-road-v{position:absolute;left:42px;top:0;bottom:0;width:12px;background:#455a64}
+.radar-player{position:absolute;top:50%;left:50%;width:0;height:0;border-left:5px solid transparent;border-right:5px solid transparent;border-bottom:11px solid #ffeb3b;transform:translate(-50%,-50%)}
+.hp-arc{position:absolute;inset:-4px;border-radius:50%;border:3px solid transparent;border-left-color:#ff3d00;border-bottom-color:#ff3d00;pointer-events:none}
+.fist-mini{position:absolute;right:-6px;bottom:4px;width:30px;height:30px;border-radius:50%;background:rgba(20,25,32,.85);border:1.5px solid #fff;display:flex;align-items:center;justify-content:center;font-size:15px}
+
+.chat-box{position:fixed;top:10px;left:128px;width:min(360px,46vw);font-size:11px;line-height:1.35;text-shadow:1px 1px 2px #000}
+.chat-lines{max-height:110px;overflow-y:auto;pointer-events:auto}
+.chat-line{border-left:2px solid #90a4ae;padding-left:6px;margin-bottom:2px;color:#eceff1}
+.chat-inp-row{display:none;margin-top:4px;gap:4px}
+.chat-inp-row.open{display:flex}
+.chat-inp-row input{flex:1;background:rgba(0,0,0,.7);border:1px solid #666;color:#fff;padding:4px 8px;border-radius:6px;font-size:11px}
+.chat-inp-row button{background:#ff2a4b;border:none;color:#fff;padding:4px 10px;border-radius:6px;font-weight:700;font-size:11px}
+
+.top-right{position:fixed;top:10px;right:14px;text-align:right}
+.icons-row{display:flex;gap:8px;justify-content:flex-end;margin-bottom:8px}
+.ic-btn{width:30px;height:30px;border-radius:7px;background:rgba(20,25,35,.75);border:1px solid rgba(255,255,255,.35);display:flex;align-items:center;justify-content:center;font-size:14px;cursor:pointer}
+.money{font-size:16px;font-weight:900;font-style:italic;text-shadow:1px 1px 3px #000;letter-spacing:.5px}
+
+.mic-btn{position:fixed;top:135px;left:18px;width:36px;height:36px;border-radius:50%;background:rgba(20,25,35,.7);border:1.5px solid #fff;display:flex;align-items:center;justify-content:center;font-size:16px}
+.rep{position:fixed;bottom:56px;left:16px;font-size:13px;font-weight:800;text-shadow:1px 1px 2px #000}
+.wm{position:fixed;bottom:8px;left:12px;font-size:11px;font-weight:700;text-shadow:1px 1px 2px #000;line-height:1.2}
+.wm b{color:#ff2a4b;font-size:12px}
+.dt{position:fixed;bottom:8px;right:12px;font-size:11px;font-weight:700;text-shadow:1px 1px 2px #000}
+
+/* Кнопки управления */
+.joy{position:fixed;bottom:24px;left:85px;width:104px;height:104px;border-radius:50%;background:rgba(255,255,255,.08);border:1.5px solid rgba(255,255,255,.35);touch-action:none}
+.stick{position:absolute;top:50%;left:50%;width:42px;height:42px;margin:-21px 0 0 -21px;border-radius:50%;background:rgba(255,255,255,.45);border:2px solid #fff}
+
+.act-btn{position:fixed;border-radius:50%;background:rgba(20,25,35,.55);border:1.5px solid rgba(255,255,255,.75);color:#fff;display:flex;align-items:center;justify-content:center;cursor:pointer;touch-action:manipulation}
+.act-btn:active{transform:scale(.92);background:rgba(255,42,75,.6)}
+#btnPunch{right:195px;bottom:105px;width:62px;height:62px;font-size:26px}
+#btnEnter{right:110px;bottom:78px;width:48px;height:48px;font-size:20px}
+#btnCar{right:42px;bottom:85px;width:48px;height:48px;font-size:20px}
+#btnJump{right:26px;bottom:22px;width:58px;height:58px;font-size:24px}
+
+.toast{position:fixed;top:56px;left:50%;transform:translateX(-50%);background:rgba(15,18,25,.9);border:1px solid #ffb800;padding:6px 14px;border-radius:8px;font-size:12px;display:none;z-index:200}
+</style>
+</head>
+<body>
+
+<div id="s1" class="ov">
+  <div class="box">
+    <h2>FELIX <span style="color:#ff2a4b">RUSSIA</span></h2>
+    <input id="nick" class="inp" value="Vlad_Gromov" maxlength="20">
+    <div class="srv"><b>FELIX #1 (412/1000)</b><span style="color:#ffb800;font-size:12px">X2 • 50 МБ</span></div>
+    <button class="btn btn-g" onclick="goLoad()">ИГРАТЬ</button>
+  </div>
+</div>
+
+<div id="s2" class="ov" style="display:none">
+  <div class="box">
+    <h3>Загрузка файлов FELIX #1...</h3>
+    <div class="bar"><div id="fill" class="fill"></div></div>
+    <div class="dl-meta"><span id="dlSize">0.0 / 50.0 МБ</span><span id="pct">0%</span></div>
+    <div id="dlFile" class="dl-file">Подготовка кэша...</div>
+  </div>
+</div>
+
+<div id="s3" class="ov" style="display:none">
+  <div class="box">
+    <h3 id="wTxt">Добро пожаловать!</h3>
+    <p style="margin:10px 0;font-size:13px;color:#ccc">Файлы (50 МБ) загружены. Подключение к FELIX #1</p>
+    <button class="btn btn-y" onclick="goPlay()">ВОЙТИ В ИГРУ</button>
+  </div>
+</div>
+
+<div id="game">
+  <canvas id="gl"></canvas>
+
+  <div class="radar-wrap">
+    <div class="radar">
+      <div class="radar-road-h"></div>
+      <div class="radar-road-v"></div>
+      <div id="radarP" class="radar-player"></div>
+    </div>
+    <div class="hp-arc"></div>
+    <div class="fist-mini">👊</div>
+  </div>
+
+  <div class="chat-box">
+    <div id="chatLines" class="chat-lines" onclick="toggleChat()"></div>
+    <div id="chatRow" class="chat-inp-row">
+      <input id="cin" placeholder="Сообщение или /help, /stats, /tank..." onkeydown="if(event.key==='Enter')sendChat()">
+      <button onclick="sendChat()">OK</button>
+    </div>
+  </div>
+
+  <div class="top-right">
+    <div class="icons-row">
+      <div class="ic-btn" onclick="toggleChat()" title="Чат">💬</div>
+      <div class="ic-btn" onclick="bonus()" title="Бонус">+₽</div>
+      <div class="ic-btn" onclick="tst('Меню FELIX RUSSIA')">☰</div>
+    </div>
+    <div class="money" id="hMon">2 073 901 000 ₽</div>
+  </div>
+
+  <div class="mic-btn" onclick="tst('Голосовой чат активен')">🎙️</div>
+  <div class="rep" id="hRep">REP: 0</div>
+
+  <div class="wm">
+    <div><b>FELIX</b> RUSSIA</div>
+    <div>SvFELIX RUSSIA | t.me/FelixRussia2</div>
+  </div>
+  <div class="dt" id="clock">10.12.2026 | 17:40:00</div>
+
+  <div class="joy" id="joy"><div class="stick" id="stick"></div></div>
+
+  <div id="btnPunch" class="act-btn" onclick="punch()">👊</div>
+  <div id="btnEnter" class="act-btn" onclick="toggleTank()">🚪</div>
+  <div id="btnCar" class="act-btn" onclick="tst('Радар техники: 3 танка Т-34 рядом')">🚜</div>
+  <div id="btnJump" class="act-btn" onclick="jump()">🏃</div>
+</div>
+
+<div id="tst" class="toast"></div>
+
+<script src="https://cloudflare.com"></script>
+<script>
+var TOTAL_MB = 50;
+var FILES = ['models_t34.pak','winter_map.img','skin_gromov.dff','sounds_cr.ogg','scripts_core.lua'];
+var u = {n:'Vlad_Gromov', m:2073901000, rep:0, inTank:false};
+var tstT = null;
+
+function tst(t){
+  var e=document.getElementById('tst');
+  e.innerText=t; e.style.display='block';
+  clearTimeout(tstT);
+  tstT=setTimeout(function(){e.style.display='none';},2000);
+}
+function fmtMoney(n){ return n.toString().replace(/\B(?=(\d{3})+(?!\d))/g,' ') + ' ₽'; }
+function addChat(t){
+  var b=document.getElementById('chatLines');
+  var d=document.createElement('div');
+  d.className='chat-line';
+  d.textContent=t;
+  b.appendChild(d);
+  b.scrollTop=b.scrollHeight;
+}
+function toggleChat(){
+  var r=document.getElementById('chatRow');
+  r.classList.toggle('open');
+  if(r.classList.contains('open')) document.getElementById('cin').focus();
+}
+function sendChat(){
+  var i=document.getElementById('cin'), v=i.value.trim();
+  if(!v) return;
+  i.value='';
+  if(v==='/help') addChat('[СЕРВЕР] Команды: /help, /stats, /tank');
+  else if(v==='/stats') addChat('[СТАТИСТИКА] '+u.n+' | Баланс: '+fmtMoney(u.m)+' | REP: '+u.rep);
+  else if(v==='/tank') toggleTank();
+  else addChat('- FELIX RUSSIA ('+u.n+')[0]: '+v);
+}
+function bonus(){
+  u.m += 50000; u.rep += 1;
+  document.getElementById('hMon').innerText = fmtMoney(u.m);
+  document.getElementById('hRep').innerText = 'REP: ' + u.rep;
+  tst('+50 000 ₽ и +1 REP');
+}
+
+function goLoad(){
+  u.n = document.getElementById('nick').value.trim() || 'Vlad_Gromov';
+  document.getElementById('s1').style.display='none';
+  document.getElementById('s2').style.display='flex';
+  var mb=0;
+  var iv=setInterval(function(){
+    mb=Math.min(TOTAL_MB, mb+2.5);
+    var pct=Math.round((mb/TOTAL_MB)*100);
